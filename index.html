@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>UI Fix Rung / Tăng Nhạy — Demo</title>
+<style>
+  :root{
+    --panel-bg: rgba(10,12,20,0.75);
+    --accent: #3ad1ff;
+    --accent-2: #ff5c5c;
+    --glass: rgba(255,255,255,0.06);
+    --text: #e6eef6;
+    --muted: #b8c3d6;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{
+    background:#071026;
+    color:var(--text);
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* Canvas full background */
+  #bgCanvas{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    display:block;
+  }
+
+  /* Card */
+  .card{
+    position:relative;
+    z-index:2;
+    width:360px;
+    max-width:95%;
+    padding:20px;
+    border-radius:14px;
+    background: linear-gradient(180deg, rgba(15,18,32,0.85), rgba(8,10,18,0.7));
+    box-shadow: 0 10px 30px rgba(2,6,23,0.7);
+    backdrop-filter: blur(6px) saturate(120%);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  h1{font-size:18px;margin:0 0 14px 0;color:var(--text);display:flex;align-items:center;gap:10px}
+  .logo-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 0 8px rgba(58,209,255,0.18), inset 0 -2px 6px rgba(0,0,0,0.35)}
+
+  .control{margin:14px 0;}
+  label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);}
+
+  /* Slider style */
+  .slider-wrap{display:flex;gap:12px;align-items:center;margin-top:8px}
+  input[type="range"]{
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    height:8px;
+    background:linear-gradient(90deg,#222, #1a2230);
+    border-radius:6px;
+    outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:18px;height:18px;border-radius:50%;
+    background:linear-gradient(180deg,#fff, #dfeaf6);
+    box-shadow:0 2px 6px rgba(0,0,0,0.5);
+    border:3px solid rgba(0,0,0,0.2);
+    cursor:pointer;
+  }
+  .val{min-width:64px;text-align:right;font-weight:600;color:var(--text);font-size:13px}
+
+  /* Toggle */
+  .toggle{
+    width:56px;height:30px;border-radius:999px;background:var(--glass);
+    position:relative;cursor:pointer;border:1px solid rgba(255,255,255,0.04);
+  }
+  .toggle .knob{
+    position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+    background:#fff;transition:all .18s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 3px 8px rgba(0,0,0,0.4);
+  }
+  .toggle.on{background:linear-gradient(90deg,var(--accent),var(--accent-2));}
+  .toggle.on .knob{left:29px; background: #fff;}
+
+  /* footer note */
+  .note{margin-top:12px;font-size:12px;color:#9fb0c8;line-height:1.2}
+
+  /* small helper */
+  .row{display:flex;gap:12px;align-items:center}
+  .grow{flex:1}
+  .muted{color:var(--muted);font-size:12px}
+
+  /* adaptive for small screens */
+  @media (max-width:420px){
+    .card{padding:16px}
+    h1{font-size:16px}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="card" role="main" aria-label="Control Panel">
+  <h1><span class="logo-dot" aria-hidden="true"></span> Free Fire — UI Demo</h1>
+
+  <!-- Fix rung -->
+  <div class="control">
+    <label for="fixRung">Fix rung <span id="fixRungVal" class="val">50%</span></label>
+    <div class="slider-wrap">
+      <input id="fixRung" type="range" min="0" max="100" value="50" step="1" aria-label="Fix rung">
+    </div>
+  </div>
+
+  <!-- Fix lố đầu (on/off) -->
+  <div class="control">
+    <label for="fixLo">Fix lố đầu <span id="fixLoState" class="val">OFF</span></label>
+    <div class="row">
+      <div id="fixLo" tabindex="0" role="switch" aria-checked="false" class="toggle" title="Bật/Tắt Fix lố đầu">
+        <div class="knob"></div>
+      </div>
+      <div class="muted">Toggle dạng ON / OFF</div>
+    </div>
+  </div>
+
+  <!-- Tăng Nhạy -->
+  <div class="control">
+    <label for="tangNhay">Tăng Nhạy <span id="tangNhayVal" class="val">800</span></label>
+    <div class="slider-wrap">
+      <input id="tangNhay" type="range" min="0" max="1500" value="800" step="1" aria-label="Tăng Nhạy">
+    </div>
+  </div>
+
+  <!-- Nhẹ tâm -->
+  <div class="control">
+    <label for="nheTam">Nhẹ tâm <span id="nheTamVal" class="val">800</span></label>
+    <div class="slider-wrap">
+      <input id="nheTam" type="range" min="0" max="1500" value="800" step="1" aria-label="Nhẹ tâm">
+    </div>
+  </div>
+
+  <div class="note">Lưu ý:Bản Này Chỉ Hỗ Trợ Anh Em Giảm Rung Tâm Và Fix Lố Đầu, Bản Này Chỉ Hỗ Trợ 1 Phần Nào Đó Trong Kỹ Năng Kéo Tâm Của Anh Em.</div>
+</div>
+
+<script>
+/* ---------- UI interactions ---------- */
+const fixRung = document.getElementById('fixRung');
+const fixRungVal = document.getElementById('fixRungVal');
+fixRung.addEventListener('input', ()=> {
+  fixRungVal.textContent = fixRung.value + '%';
+});
+
+const tangNhay = document.getElementById('tangNhay');
+const tangNhayVal = document.getElementById('tangNhayVal');
+tangNhay.addEventListener('input', ()=> {
+  tangNhayVal.textContent = tangNhay.value;
+});
+
+const nheTam = document.getElementById('nheTam');
+const nheTamVal = document.getElementById('nheTamVal');
+nheTam.addEventListener('input', ()=> {
+  nheTamVal.textContent = nheTam.value;
+});
+
+/* Toggle fix lố đầu */
+const fixLo = document.getElementById('fixLo');
+const fixLoState = document.getElementById('fixLoState');
+let fixLoOn = false;
+function setFixLo(on){
+  fixLoOn = !!on;
+  fixLo.classList.toggle('on', fixLoOn);
+  fixLo.setAttribute('aria-checked', String(!!fixLoOn));
+  fixLoState.textContent = fixLoOn ? 'ON' : 'OFF';
+}
+fixLo.addEventListener('click', ()=> setFixLo(!fixLoOn));
+fixLo.addEventListener('keydown', (e)=>{
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFixLo(!fixLoOn); }
+});
+setFixLo(false);
+
+/* ---------- Background particles canvas ---------- */
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d', { alpha: true });
+
+// resize handling
+function resize(){
+  canvas.width = innerWidth * devicePixelRatio;
+  canvas.height = innerHeight * devicePixelRatio;
+  canvas.style.width = innerWidth + 'px';
+  canvas.style.height = innerHeight + 'px';
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+addEventListener('resize', resize);
+resize();
+
+/* Particle system: red and blue dots connected by lines of same color */
+const particles = [];
+const COUNT = Math.max(32, Math.floor((innerWidth * innerHeight) / 80000)); // adaptive count
+
+function rand(min, max){ return Math.random()*(max-min)+min; }
+
+function createParticles(){
+  particles.length = 0;
+  for (let i=0;i<COUNT;i++){
+    const colorType = Math.random() < 0.5 ? 'blue' : 'red';
+    particles.push({
+      x: rand(0, innerWidth),
+      y: rand(0, innerHeight),
+      vx: rand(-0.5, 0.5),
+      vy: rand(-0.5, 0.5),
+      r: rand(1.8, 3.6),
+      type: colorType,
+      hue: colorType === 'blue' ? 195 : 5
+    });
+  }
+}
+createParticles();
+
+/* Update & draw */
+function step(){
+  ctx.clearRect(0,0, innerWidth, innerHeight);
+
+  // move
+  for (const p of particles){
+    p.x += p.vx;
+    p.y += p.vy;
+
+    // slight wandering
+    p.vx += rand(-0.05, 0.05) * 0.08;
+    p.vy += rand(-0.05, 0.05) * 0.08;
+
+    // wrap edges
+    if (p.x < -20) p.x = innerWidth + 20;
+    if (p.x > innerWidth + 20) p.x = -20;
+    if (p.y < -20) p.y = innerHeight + 20;
+    if (p.y > innerHeight + 20) p.y = -20;
+  }
+
+  // draw connections by color
+  for (let i=0;i<particles.length;i++){
+    const a = particles[i];
+    // connect to nearby same-color particles
+    for (let j=i+1;j<particles.length;j++){
+      const b = particles[j];
+      if (a.type !== b.type) continue;
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      const dist = Math.hypot(dx,dy);
+      if (dist < 140){
+        const alpha = 0.12 * (1 - dist/140);
+        ctx.strokeStyle = (a.type === 'blue') ? `rgba(52,200,255,${alpha})` : `rgba(255,92,92,${alpha})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // draw particles on top
+  for (const p of particles){
+    ctx.beginPath();
+    if (p.type === 'blue'){
+      const g = ctx.createRadialGradient(p.x-1, p.y-1, 0, p.x, p.y, p.r*3);
+      g.addColorStop(0, 'rgba(58,209,255,0.95)');
+      g.addColorStop(1, 'rgba(58,209,255,0.08)');
+      ctx.fillStyle = g;
+    } else {
+      const g = ctx.createRadialGradient(p.x-1, p.y-1, 0, p.x, p.y, p.r*3);
+      g.addColorStop(0, 'rgba(255,92,92,0.95)');
+      g.addColorStop(1, 'rgba(255,92,92,0.08)');
+      ctx.fillStyle = g;
+    }
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+
+/* subtle particle respawn if window size changes significantly */
+let lastW = innerWidth, lastH = innerHeight;
+setInterval(()=> {
+  if (Math.abs(innerWidth - lastW) > 80 || Math.abs(innerHeight - lastH) > 80){
+    lastW = innerWidth; lastH = innerHeight;
+    createParticles();
+  }
+}, 1000);
+
+/* Expose current UI values in console for debugging (no game interaction) */
+window.ffUIDemo = {
+  getValues: ()=>({
+    fixRungPercent: Number(fixRung.value),
+    fixLoOn: fixLoOn,
+    tangNhay: Number(tangNhay.value),
+    nheTam: Number(nheTam.value)
+  })
+};
+</script>
+</body>
+</html>
